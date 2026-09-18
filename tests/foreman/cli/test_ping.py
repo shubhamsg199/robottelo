@@ -38,14 +38,9 @@ def test_positive_ping(request, target_sat, switch_user):
 
     :customerscenario: true
     """
-    if switch_user:
-        test_user = gen_string('alpha')
-        user = target_sat.execute(f'useradd {test_user}')
-        assert user.status == 0
-        request.addfinalizer(lambda: target_sat.execute(f'userdel -r {test_user}'))
-    else:
-        test_user = 'root'
-    result = target_sat.execute(f'su - {test_user} -c "hammer ping"')
+    user = target_sat.execute("getent passwd testuser || adduser testuser")
+    assert user.status == 0
+    result = target_sat.execute(f"su - {'testuser' if switch_user else 'root'} -c 'hammer ping'")
     assert result.stderr == ''
 
     # Filter lines containing status
